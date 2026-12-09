@@ -3476,8 +3476,6 @@ export type TypeQuery = {
   brandSearch: Array<TypeBrand>;
   /** Returns complete list of brands */
   brands: Array<TypeBrand>;
-  /** Return cart of logged customer or cart by UUID for anonymous user */
-  cart: Maybe<TypeCart>;
   /** Returns complete list of categories */
   categories: Array<TypeCategory>;
   /** Returns list of searched categories that can be paginated using `first`, `last`, `before` and `after` keywords */
@@ -3639,11 +3637,6 @@ export type TypeQueryBrandArgs = {
 
 export type TypeQueryBrandSearchArgs = {
   searchInput: TypeSearchInput;
-};
-
-
-export type TypeQueryCartArgs = {
-  cartInput: InputMaybe<TypeCartInput>;
 };
 
 
