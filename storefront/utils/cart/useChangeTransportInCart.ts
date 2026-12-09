@@ -3,8 +3,10 @@ import { TypeCartFragment } from 'graphql/requests/cart/fragments/CartFragment.g
 import { useChangeTransportInCartMutation } from 'graphql/requests/cart/mutations/ChangeTransportInCartMutation.generated';
 import { useGtmCartInfo } from 'gtm/utils/useGtmCartInfo';
 import { usePersistStore } from 'store/usePersistStore';
+import { useSessionStore } from 'store/useSessionStore';
 import { StoreOrPacketeryPoint } from 'utils/packetery/types';
 import { useLatest } from 'utils/ui/useLatest';
+import { useLoadCart } from './useLoadCart';
 
 export type ChangeTransportInCart = (
     newTransportUuid: string | null,
@@ -17,10 +19,12 @@ export const useChangeTransportInCart = () => {
     const cartUuid = usePersistStore((store) => store.cartUuid);
     const { gtmCartInfo } = useGtmCartInfo();
     const { canSeePrices } = useAuthorization();
+    const loadCart = useLoadCart();
 
     const gtmCart = useLatest(gtmCartInfo);
 
     const changeTransportInCart: ChangeTransportInCart = async (newTransportUuid, newPickupPlace, options) => {
+        const cartBeforeChange = useSessionStore.getState().cart;
         const changeTransportResult = await changeTransportInCartMutation(
             {
                 input: {
@@ -35,6 +39,12 @@ export const useChangeTransportInCart = () => {
         // EXTEND TRANSPORT MODIFICATIONS HERE
 
         if (changeTransportResult.error !== undefined) {
+            if (cartBeforeChange !== undefined) {
+                useSessionStore.getState().setCart(cartBeforeChange, cartUuid);
+            }
+
+            loadCart();
+
             return null;
         }
 
